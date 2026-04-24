@@ -39,6 +39,13 @@ As the Lead Architect for the "Smart Campus" initiative, I have developed this h
 
 ## 3. Build & Deployment Instructions (NetBeans)
 
+### 0. Clone the Repository
+First, clone the project to your local machine:
+```bash
+git clone https://github.com/heshan-000/smart-campus-api.git
+cd smart-campus-api
+```
+
 1.  **Open Project**: Open the `smart-campus-api` folder in Apache NetBeans.
 2.  **Add Server**: Ensure Apache Tomcat is added in the **Services** tab under **Servers**.
 3.  **Clean and Build**: Right-click the project and select **Clean and Build**.
