@@ -1,7 +1,9 @@
 # Smart Campus: Sensor & Room Management API
 
 **Module:** Client-Server Architectures (5COSC022W)  
+**School:** School of Computer Science and Engineering  
 **University:** University of Westminster  
+**Module Leader:** Hamed Hamzeh  
 **Student Name:** M.M.H.D.weerasinghe  
 **Submission Date:** 24th April 2026
 
@@ -15,6 +17,14 @@ As the Lead Architect for the "Smart Campus" initiative, I have developed this h
 - **Sub-Resource Locator**: Advanced nesting for sensor historical data.
 - **State Enforcement**: Business logic that blocks readings for sensors in maintenance.
 - **Global Observability**: Request/Response logging for every API interaction.
+
+### API Resource Hierarchy:
+- `/api/v1/` (Root Discovery Endpoint)
+- `/api/v1/rooms` (Collection of Campus Rooms)
+  - `/{roomId}` (Specific Room Resource)
+- `/api/v1/sensors` (Collection of Campus Sensors)
+  - `/{sensorId}` (Specific Sensor Resource)
+    - `/readings` (Historical Data Sub-resource)
 
 ---
 
@@ -33,8 +43,14 @@ As the Lead Architect for the "Smart Campus" initiative, I have developed this h
 2.  **Add Server**: Ensure Apache Tomcat is added in the **Services** tab under **Servers**.
 3.  **Clean and Build**: Right-click the project and select **Clean and Build**.
 4.  **Run**: Right-click the project and select **Run**. Choose **Apache Tomcat** when prompted.
-5.  **API URL**: The service will be live at:  
-    `http://localhost:8080/smart-campus-api/api/v1/`
+
+### Alternative: Command Line (Maven)
+1.  **Build WAR**: Run `mvn clean package` in the root directory.
+2.  **Locate Artifact**: The file `smart-campus-api.war` will be created in the `target/` folder.
+3.  **Deploy**: Copy the `.war` file to your Tomcat `webapps/` directory.
+
+**API URL**: The service will be live at:  
+`http://localhost:8080/smart-campus-api/api/v1/`
 
 ---
 
@@ -62,7 +78,7 @@ I have organized the following 15 tests into a Postman Collection for the video 
 
 ---
 
-## 5. Conceptual Report (Part 1-5)
+## 5. Conceptual Report (Answers to Specification Questions)
 
 ### Part 1: Service Architecture
 **Q1: Explain the default lifecycle of a JAX-RS Resource class.**  
@@ -98,5 +114,71 @@ I have organized the following 15 tests into a Postman Collection for the video 
 
 **Q10: Why use JAX-RS Filters for logging?**  
 **A:** Filters handle "cross-cutting concerns." Instead of writing log code in 15 different methods, we write it once in a Filter. This ensures 100% coverage and keeps the business logic clean and easy to read.
+
+---
+
+## 6. Sample CURL Commands (Coursework Specification)
+
+The following commands can be used to test the API directly from the terminal (Ensure the server is running at `http://localhost:8080/smart-campus-api/`):
+
+### A. Root & Rooms
+```bash
+# Step 01: Root Discovery
+curl -X GET http://localhost:8080/smart-campus-api/api/v1/
+
+# Step 02: Add Room R10
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/rooms \
+-H "Content-Type: application/json" \
+-d '{"id": "R10", "name": "Computer Lab", "capacity": 25}'
+
+# Step 03: List All Rooms
+curl -X GET http://localhost:8080/smart-campus-api/api/v1/rooms
+
+# Step 04: Get Room R10 Details
+curl -X GET http://localhost:8080/smart-campus-api/api/v1/rooms/R10
+```
+
+### B. Sensors
+```bash
+# Step 05: Fail to Add Sensor (Invalid Room ID)
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
+-H "Content-Type: application/json" \
+-d '{"id": "S_ERR", "type": "TEMP", "status": "ACTIVE", "roomId": "NON_EXISTENT"}'
+
+# Step 06: Add Active Sensor S1 to Room R10
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
+-H "Content-Type: application/json" \
+-d '{"id": "S1", "type": "CO2", "status": "ACTIVE", "roomId": "R10"}'
+
+# Step 07: Add Maintenance Sensor S2 to Room R10
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
+-H "Content-Type: application/json" \
+-d '{"id": "S2", "type": "TEMP", "status": "MAINTENANCE", "roomId": "R10"}'
+
+# Step 09: Filter Sensors by Type (CO2)
+curl -X GET "http://localhost:8080/smart-campus-api/api/v1/sensors?type=CO2"
+```
+
+### C. Readings & Deletion
+```bash
+# Step 10: Post Reading to S1 (Success)
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors/S1/readings \
+-H "Content-Type: application/json" \
+-d '{"id": "RD1", "timestamp": 1713926400, "value": 450.5}'
+
+# Step 11: Get Reading History for S1
+curl -X GET http://localhost:8080/smart-campus-api/api/v1/sensors/S1/readings
+
+# Step 12: Post Reading to S2 (Fail - Sensor in Maintenance)
+curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors/S2/readings \
+-H "Content-Type: application/json" \
+-d '{"id": "RD2", "timestamp": 1713926400, "value": 22.5}'
+
+# Step 13: Delete Room R10 (Fail - Has Sensors)
+curl -X DELETE http://localhost:8080/smart-campus-api/api/v1/rooms/R10
+
+# Step 15: Delete Room E1 (Success - Assuming it is empty)
+curl -X DELETE http://localhost:8080/smart-campus-api/api/v1/rooms/E1
+```
 
 
