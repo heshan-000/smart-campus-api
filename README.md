@@ -123,61 +123,61 @@ The following commands can be used to test the API directly from the terminal (E
 
 ### A. Root & Rooms
 ```bash
-# Step 01: Root Discovery
+# Root Discovery
 curl -X GET http://localhost:8080/smart-campus-api/api/v1/
 
-# Step 02: Add Room R10
+# Add Room R10
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/rooms \
 -H "Content-Type: application/json" \
 -d '{"id": "R10", "name": "Computer Lab", "capacity": 25}'
 
-# Step 03: List All Rooms
+# List All Rooms
 curl -X GET http://localhost:8080/smart-campus-api/api/v1/rooms
 
-# Step 04: Get Room R10 Details
+# Get Room R10 Details
 curl -X GET http://localhost:8080/smart-campus-api/api/v1/rooms/R10
 ```
 
 ### B. Sensors
 ```bash
-# Step 05: Fail to Add Sensor (Invalid Room ID)
+# Fail to Add Sensor (Invalid Room ID)
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
 -H "Content-Type: application/json" \
 -d '{"id": "S_ERR", "type": "TEMP", "status": "ACTIVE", "roomId": "NON_EXISTENT"}'
 
-# Step 06: Add Active Sensor S1 to Room R10
+# Add Active Sensor S1 to Room R10
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
 -H "Content-Type: application/json" \
 -d '{"id": "S1", "type": "CO2", "status": "ACTIVE", "roomId": "R10"}'
 
-# Step 07: Add Maintenance Sensor S2 to Room R10
+# Add Maintenance Sensor S2 to Room R10
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors \
 -H "Content-Type: application/json" \
 -d '{"id": "S2", "type": "TEMP", "status": "MAINTENANCE", "roomId": "R10"}'
 
-# Step 09: Filter Sensors by Type (CO2)
+# Filter Sensors by Type (CO2)
 curl -X GET "http://localhost:8080/smart-campus-api/api/v1/sensors?type=CO2"
 ```
 
 ### C. Readings & Deletion
 ```bash
-# Step 10: Post Reading to S1 (Success)
+# Post Reading to S1 (Success)
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors/S1/readings \
 -H "Content-Type: application/json" \
 -d '{"id": "RD1", "timestamp": 1713926400, "value": 450.5}'
 
-# Step 11: Get Reading History for S1
+# Get Reading History for S1
 curl -X GET http://localhost:8080/smart-campus-api/api/v1/sensors/S1/readings
 
-# Step 12: Post Reading to S2 (Fail - Sensor in Maintenance)
+# Post Reading to S2 (Fail - Sensor in Maintenance)
 curl -X POST http://localhost:8080/smart-campus-api/api/v1/sensors/S2/readings \
 -H "Content-Type: application/json" \
 -d '{"id": "RD2", "timestamp": 1713926400, "value": 22.5}'
 
-# Step 13: Delete Room R10 (Fail - Has Sensors)
+# Delete Room R10 (Fail - Has Sensors)
 curl -X DELETE http://localhost:8080/smart-campus-api/api/v1/rooms/R10
 
-# Step 15: Delete Room E1 (Success - Assuming it is empty)
+# Delete Room E1 (Success - Assuming it is empty)
 curl -X DELETE http://localhost:8080/smart-campus-api/api/v1/rooms/E1
 ```
 
